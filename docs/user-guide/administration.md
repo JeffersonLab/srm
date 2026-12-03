@@ -113,14 +113,29 @@ tabs or in the reports.
 
 ## Bulk Signoff
 
-**Setup › Bulk Signoff** sets every signoff of one or more systems, for every responsible group
-and every component that isn't masked, to the same status with the same comment. It is for
-starting or resetting a checkout, for example setting a whole system to Not Ready at the start
-of a maintenance period.
+**Setup › Bulk Signoff** sets the signoffs of one or more systems to the same status with the
+same comment. It is for starting or resetting a checkout, for example setting a whole system to
+Not Ready at the start of a maintenance period, or setting one group's signoffs outside one
+region to Not Ready.
 
-Choose the **System** or systems, the **Status** (Ready, Checked or Not Ready) and a
-**Comment**, and select **Signoff**. SRM works through the systems one at a time and shows each
-as Queued, Working, Done or Failed.
+Under **Include**, choose the **System** or systems (**All** selects every system listed); under
+**Signoff**, the **New Status** (Ready, Checked or Not Ready) and a **Comment**. These narrow
+which signoffs change:
+
+| Field | Signoffs set |
+|---|---|
+| **Group** | Only this group's. Choosing a group lists only the systems it is responsible for. Blank sets every responsible group's. |
+| **Region** | Only those of components in these [regions](concepts.md#regions). None selected means every region. |
+| **Current Status** | Only those that have one of these statuses now, such as Ready and Checked when downgrading to Not Ready. None selected means any status. |
+| **Region** (Exclude) | None of components in these regions. |
+
+Components that are masked are always skipped. Select **Signoff**, and confirm the summary
+SRM shows. SRM works through the systems one at a time, shows each as Queued, Working, Done or
+Failed with the number of signoffs it set, and then the total.
+
+For example, to set I&C Hardware's signoffs outside the Injector to Not Ready: choose the
+group, select **All** systems, choose Ready and Checked as the **Current Status**, the Injector
+under **Exclude**, and Not Ready as the **New Status**.
 
 Bulk signoff skips the usual [signoff rules](signoff.md#signoff-rules): a signoff can go
 straight from Not Ready to Ready, required checklists aren't checked, and downgrades don't

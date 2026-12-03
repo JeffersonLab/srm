@@ -42,17 +42,36 @@ public class AddBulkSignoff extends HttpServlet {
   protected void doPost(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
     String errorReason = null;
+    int count = 0;
 
     try {
       BigInteger systemId = ParamConverter.convertBigInteger(request, "systemId");
+      BigInteger groupId = ParamConverter.convertBigInteger(request, "groupId");
+      BigInteger[] regionIdArray = ParamConverter.convertBigIntegerArray(request, "regionId[]");
+      BigInteger[] excludeRegionIdArray =
+          ParamConverter.convertBigIntegerArray(request, "excludeRegionId[]");
+      BigInteger[] currentStatusIdArray =
+          ParamConverter.convertBigIntegerArray(request, "currentStatusId[]");
       BigInteger statusId = ParamConverter.convertBigInteger(request, "statusId");
       String comment = request.getParameter("comment");
+
+      if (systemId == null) {
+        throw new UserFriendlyException("Please select a system");
+      }
 
       if (statusId == null) {
         throw new UserFriendlyException("Please select status");
       }
 
-      signoffFacade.bulkSignoff(systemId, Status.FROM_ID(statusId), comment);
+      count =
+          signoffFacade.bulkSignoff(
+              systemId,
+              groupId,
+              regionIdArray,
+              excludeRegionIdArray,
+              currentStatusIdArray,
+              Status.FROM_ID(statusId),
+              comment);
     } catch (EJBAccessException e) {
       LOGGER.log(Level.WARNING, "Auth Exception", e);
       errorReason = e.getMessage();
@@ -79,6 +98,8 @@ public class AddBulkSignoff extends HttpServlet {
       if (errorReason != null) {
         response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         gen.write("error", errorReason);
+      } else {
+        gen.write("count", count);
       }
       gen.writeEnd();
     }

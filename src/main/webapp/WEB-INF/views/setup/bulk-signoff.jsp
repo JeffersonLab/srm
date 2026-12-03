@@ -7,13 +7,20 @@
 <s:setup-page title="${title}">
     <jsp:attribute name="stylesheets">
         <style type="text/css">
-            body .select2-container-multi .select2-choices li {
+            body #s2id_system-select .select2-choices li {
                 float: none !important;
             }
 
-            body .select2-container-multi,
-            body .select2-choices {
+            body #s2id_system-select,
+            body #s2id_system-select .select2-choices {
                 min-height: 200px !important;
+            }
+
+            .filter-note {
+                display: block;
+                font-size: 0.9em;
+                color: #666;
+                margin-top: 0.25em;
             }
 
             #comment {
@@ -38,6 +45,7 @@
             <form class="filter-form" action="bulk-signoff" method="get">
                 <div id="filter-form-panel">
                     <fieldset>
+                        <legend>Include</legend>
                         <ul class="key-value-list">
                             <li>
                                 <div class="li-key">
@@ -79,7 +87,69 @@
                             </li>
                             <li>
                                 <div class="li-key">
-                                    <label class="required-field" for="status-select">Status</label>
+                                    <label for="group-select">Group</label>
+                                </div>
+                                <div class="li-value">
+                                    <select id="group-select">
+                                        <option value="">&nbsp;</option>
+                                        <c:forEach items="${groupList}" var="group">
+                                            <option value="${group.groupId}"><c:out value="${group.name}"/></option>
+                                        </c:forEach>
+                                    </select>
+                                    <span class="filter-note">Blank for every responsible group; a group lists only its systems</span>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="li-key">
+                                    <label for="region-select">Region</label>
+                                </div>
+                                <div class="li-value">
+                                    <select multiple="multiple" id="region-select">
+                                        <c:forEach items="${regionList}" var="region">
+                                            <option value="${region.regionId}"><c:out value="${region.name}"/></option>
+                                        </c:forEach>
+                                    </select>
+                                    <span class="filter-note">None selected for every region</span>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="li-key">
+                                    <label for="current-status-select">Current Status</label>
+                                </div>
+                                <div class="li-value">
+                                    <select multiple="multiple" id="current-status-select">
+                                        <c:forEach items="${currentStatusList}" var="status">
+                                            <option value="${status.statusId}"><c:out value="${status.name}"/></option>
+                                        </c:forEach>
+                                    </select>
+                                    <span class="filter-note">Only signoffs with one of these statuses now; none selected for any</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Exclude</legend>
+                        <ul class="key-value-list">
+                            <li>
+                                <div class="li-key">
+                                    <label for="exclude-region-select">Region</label>
+                                </div>
+                                <div class="li-value">
+                                    <select multiple="multiple" id="exclude-region-select">
+                                        <c:forEach items="${regionList}" var="region">
+                                            <option value="${region.regionId}"><c:out value="${region.name}"/></option>
+                                        </c:forEach>
+                                    </select>
+                                </div>
+                            </li>
+                        </ul>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Signoff</legend>
+                        <ul class="key-value-list">
+                            <li>
+                                <div class="li-key">
+                                    <label class="required-field" for="status-select">New Status</label>
                                 </div>
                                 <div class="li-value">
                                     <select id="status-select">

@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.math.BigInteger;
 import java.util.List;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.jlab.smoothness.presentation.util.ParamConverter;
@@ -49,9 +50,18 @@ public class FilterSystemListByCategory extends HttpServlet {
     try {
       BigInteger categoryId = ParamConverter.convertBigInteger(request, "categoryId");
       BigInteger applicationId = ParamConverter.convertBigInteger(request, "applicationId");
+      BigInteger groupId = ParamConverter.convertBigInteger(request, "groupId");
 
       systemList =
           systemFacade.findWithCategory(categoryId, null, null, applicationId, true, false);
+
+      if (groupId != null) {
+        Set<BigInteger> groupSystemIds = systemFacade.findSystemIdsByGroup(groupId);
+        systemList =
+            systemList.stream()
+                .filter(system -> groupSystemIds.contains(system.getSystemId()))
+                .toList();
+      }
 
     } catch (Exception e) {
       LOGGER.log(Level.SEVERE, "Unable to filter system list", e);
