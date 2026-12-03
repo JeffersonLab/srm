@@ -1124,13 +1124,45 @@ tabs or in the reports.</p>
   <a href="../signoff/#downgrades-and-cascades">downgrade cascades to</a>.</li>
 </ul>
 <h2 id="bulk-signoff">Bulk Signoff<a class="headerlink" href="#bulk-signoff" title="Permanent link">&para;</a></h2>
-<p><strong>Setup › Bulk Signoff</strong> sets every signoff of one or more systems, for every responsible group
-and every component that isn't masked, to the same status with the same comment. It is for
-starting or resetting a checkout, for example setting a whole system to Not Ready at the start
-of a maintenance period.</p>
-<p>Choose the <strong>System</strong> or systems, the <strong>Status</strong> (Ready, Checked or Not Ready) and a
-<strong>Comment</strong>, and select <strong>Signoff</strong>. SRM works through the systems one at a time and shows each
-as Queued, Working, Done or Failed.</p>
+<p><strong>Setup › Bulk Signoff</strong> sets the signoffs of one or more systems to the same status with the
+same comment. It is for starting or resetting a checkout, for example setting a whole system to
+Not Ready at the start of a maintenance period, or setting one group's signoffs outside one
+region to Not Ready.</p>
+<p>Under <strong>Include</strong>, choose the <strong>System</strong> or systems (<strong>All</strong> selects every system listed); under
+<strong>Signoff</strong>, the <strong>New Status</strong> (Ready, Checked or Not Ready) and a <strong>Comment</strong>. These narrow
+which signoffs change:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Signoffs set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Group</strong></td>
+<td>Only this group's. Choosing a group lists only the systems it is responsible for. Blank sets every responsible group's.</td>
+</tr>
+<tr>
+<td><strong>Region</strong></td>
+<td>Only those of components in these <a href="../concepts/#regions">regions</a>. None selected means every region.</td>
+</tr>
+<tr>
+<td><strong>Current Status</strong></td>
+<td>Only those that have one of these statuses now, such as Ready and Checked when downgrading to Not Ready. None selected means any status.</td>
+</tr>
+<tr>
+<td><strong>Region</strong> (Exclude)</td>
+<td>None of components in these regions.</td>
+</tr>
+</tbody>
+</table>
+<p>Components that are masked are always skipped. Select <strong>Signoff</strong>, and confirm the summary
+SRM shows. SRM works through the systems one at a time, shows each as Queued, Working, Done or
+Failed with the number of signoffs it set, and then the total.</p>
+<p>For example, to set I&amp;C Hardware's signoffs outside the Injector to Not Ready: choose the
+group, select <strong>All</strong> systems, choose Ready and Checked as the <strong>Current Status</strong>, the Injector
+under <strong>Exclude</strong>, and Not Ready as the <strong>New Status</strong>.</p>
 <p>Bulk signoff skips the usual <a href="../signoff/#signoff-rules">signoff rules</a>: a signoff can go
 straight from Not Ready to Ready, required checklists aren't checked, and downgrades don't
 cascade. Setting Ready still needs an admin, a leader of each group, or an admin of the system's
