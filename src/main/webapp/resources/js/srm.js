@@ -1,7 +1,9 @@
 var jlab = jlab || {};
 jlab.srm = jlab.srm || {};
 
-jlab.srm.filterSystemListByCategory = function (categoryId, systemSelectSelector, applicationId, keephidden, multiselect) {
+/* Returns the request, or undefined if another is in progress. groupId, if given, lists only the
+ * group's systems. */
+jlab.srm.filterSystemListByCategory = function (categoryId, systemSelectSelector, applicationId, keephidden, multiselect, groupId) {
     if (jlab.isRequest()) {
         window.console && console.log("Ajax already in progress");
         return;
@@ -17,7 +19,8 @@ jlab.srm.filterSystemListByCategory = function (categoryId, systemSelectSelector
         type: "GET",
         data: {
             categoryId: categoryId,
-            applicationId: applicationId
+            applicationId: applicationId,
+            groupId: groupId
         },
         dataType: "json"
     });
@@ -53,6 +56,8 @@ jlab.srm.filterSystemListByCategory = function (categoryId, systemSelectSelector
     request.always(function () {
         jlab.requestEnd();
     });
+
+    return request;
 };
 
 //Override from smoothness.js so we can set min size

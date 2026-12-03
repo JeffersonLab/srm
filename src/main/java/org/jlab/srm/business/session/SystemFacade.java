@@ -7,6 +7,7 @@ import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.*;
 import java.math.BigInteger;
 import java.util.*;
@@ -88,6 +89,24 @@ public class SystemFacade extends AbstractFacade<SystemEntity> {
     q.setParameter("groupId", groupId);
 
     return q.getResultList();
+  }
+
+  /**
+   * The IDs of the systems a group is responsible for, in any application.
+   *
+   * @param groupId the group
+   * @return the system IDs
+   */
+  @PermitAll
+  public Set<BigInteger> findSystemIdsByGroup(BigInteger groupId) {
+    TypedQuery<BigInteger> q =
+        em.createQuery(
+            "select r.system.systemId from GroupResponsibility r where r.group.groupId = :groupId",
+            BigInteger.class);
+
+    q.setParameter("groupId", groupId);
+
+    return new HashSet<>(q.getResultList());
   }
 
   @PermitAll

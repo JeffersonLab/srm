@@ -12,9 +12,13 @@ import java.util.List;
 import org.jlab.smoothness.presentation.util.ParamConverter;
 import org.jlab.srm.business.session.AbstractFacade.OrderDirective;
 import org.jlab.srm.business.session.CategoryFacade;
+import org.jlab.srm.business.session.RegionFacade;
+import org.jlab.srm.business.session.ResponsibleGroupFacade;
 import org.jlab.srm.business.session.StatusFacade;
 import org.jlab.srm.business.session.SystemFacade;
 import org.jlab.srm.persistence.entity.Category;
+import org.jlab.srm.persistence.entity.Region;
+import org.jlab.srm.persistence.entity.ResponsibleGroup;
 import org.jlab.srm.persistence.entity.Status;
 import org.jlab.srm.persistence.entity.SystemEntity;
 
@@ -29,6 +33,8 @@ public class BulkSignoffController extends HttpServlet {
   @EJB CategoryFacade categoryFacade;
   @EJB SystemFacade systemFacade;
   @EJB StatusFacade statusFacade;
+  @EJB ResponsibleGroupFacade groupFacade;
+  @EJB RegionFacade regionFacade;
 
   /**
    * Handles the HTTP <code>GET</code> method.
@@ -68,16 +74,26 @@ public class BulkSignoffController extends HttpServlet {
       }
     }
 
-    statusList.remove(Status.NOT_APPLICABLE);
+    List<ResponsibleGroup> groupList = groupFacade.filterList(null, 0, Integer.MAX_VALUE);
+    List<Region> regionList = regionFacade.findAll(new OrderDirective("weight"));
+
+    // Masked components are skipped, so a current status is one a signoff can be changed from
     statusList.remove(Status.MASKED);
     statusList.remove(Status.MASKED_CC);
     statusList.remove(Status.MASKED_ADMIN);
+
+    List<Status> currentStatusList = List.copyOf(statusList);
+
+    statusList.remove(Status.NOT_APPLICABLE);
 
     request.setAttribute("selectionMessage", selectionMessage);
     request.setAttribute("categoryRoot", categoryRoot);
     request.setAttribute("systemList", systemList);
     request.setAttribute("selectedSystem", selectedSystem);
     request.setAttribute("statusList", statusList);
+    request.setAttribute("currentStatusList", currentStatusList);
+    request.setAttribute("groupList", groupList);
+    request.setAttribute("regionList", regionList);
 
     getServletConfig()
         .getServletContext()

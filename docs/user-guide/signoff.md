@@ -128,8 +128,9 @@ the **Mask Expiration**. See [Requesting a mask](masks.md#requesting-a-mask).
 
 - On the [Readiness](readiness.md#signing-off-from-the-tree) tab, select a group under a
   component to change that one signoff.
-- An admin can sign off a whole system at once, or run a saved set of signoffs, from the Setup
-  tab: see [Bulk Signoff](administration.md#bulk-signoff) and
+- An admin can sign off whole systems at once, optionally for one group, by region or by current
+  status, or run a saved set of signoffs, from the Setup tab: see
+  [Bulk Signoff](administration.md#bulk-signoff) and
   [Saved Signoffs](administration.md#saved-signoffs).
 - Group leaders get a [daily email](administration.md#email) of their group's new outstanding
   signoffs, when it is turned on, with links to the Signoff tab.

@@ -440,12 +440,35 @@ public class GroupSignoffFacade extends AbstractFacade<GroupSignoff> {
     q.executeUpdate();
   }
 
+  /**
+   * Sets a system's signoffs to the same status with the same comment, skipping masked components
+   * and the usual signoff rules: there are no cascades, checklists or two-step checks. Setting
+   * Ready still needs an admin, the group's leader, or an admin of the system's branch.
+   *
+   * @param systemId the system
+   * @param groupId only this group's signoffs, or null for every responsible group's
+   * @param regionIdArray only components in these regions, or null or empty for every region
+   * @param excludeRegionIdArray leave out components in these regions; null or empty for none
+   * @param currentStatusIdArray only signoffs with one of these statuses now, or null or empty for
+   *     any status
+   * @param status the status to set
+   * @param comment the comment
+   * @return the number of signoffs set
+   * @throws UserFriendlyException if the system isn't found
+   */
   @PermitAll
-  public void bulkSignoff(BigInteger systemId, Status status, String comment)
+  public int bulkSignoff(
+      BigInteger systemId,
+      BigInteger groupId,
+      BigInteger[] regionIdArray,
+      BigInteger[] excludeRegionIdArray,
+      BigInteger[] currentStatusIdArray,
+      Status status,
+      String comment)
       throws UserFriendlyException {
-    List<BigInteger> componentIdList;
-    List<BigInteger> groupIdList;
-    /*ID list is a waste as it is just same Group ID repeated for each component ID*/
+    Set<BigInteger> regionIds = toSet(regionIdArray);
+    Set<BigInteger> excludeRegionIds = toSet(excludeRegionIdArray);
+    Set<BigInteger> statusIds = toSet(currentStatusIdArray);
 
     SystemEntity system = systemFacade.find(systemId);
 
@@ -453,30 +476,125 @@ public class GroupSignoffFacade extends AbstractFacade<GroupSignoff> {
       throw new UserFriendlyException("System with ID: " + systemId + " not found");
     }
 
-    List<Component> componentList = system.getComponentList();
-    List<GroupResponsibility> responsibilityList = system.getGroupResponsibilityList();
+    List<Component> componentList =
+        selectBulkComponents(system.getComponentList(), regionIds, excludeRegionIds);
 
-    for (GroupResponsibility responsibility : responsibilityList) {
-      componentIdList = new ArrayList<>();
-      groupIdList = new ArrayList<>();
+    Map<String, SignoffStandIn> signoffMap = Map.of();
 
-      BigInteger groupId = responsibility.getGroup().getGroupId();
-      for (Component c : componentList) {
-        if (!c.isMasked()) { // Ignore masked components
-          componentIdList.add(c.getComponentId());
-          groupIdList.add(groupId);
-        }
+    if (!statusIds.isEmpty() && !componentList.isEmpty()) {
+      signoffMap =
+          createComponentGroupToSignoffStandInMap(findStandInListByComponentList(componentList));
+    }
+
+    int count = 0;
+
+    for (GroupResponsibility responsibility : system.getGroupResponsibilityList()) {
+      BigInteger responsibleGroupId = responsibility.getGroup().getGroupId();
+
+      if (groupId != null && !groupId.equals(responsibleGroupId)) {
+        continue;
+      }
+
+      List<BigInteger> componentIdList =
+          selectBulkComponentIds(componentList, responsibleGroupId, statusIds, signoffMap);
+
+      if (componentIdList.isEmpty()) {
+        continue;
       }
 
       this.updateSignoff(
           componentIdList,
-          groupIdList,
+          Collections.nCopies(componentIdList.size(), responsibleGroupId),
           status,
           comment,
           false,
           new SignoffCascadeRule(),
           new SignoffValidateRule());
+
+      count = count + componentIdList.size();
     }
+
+    return count;
+  }
+
+  /**
+   * The components a bulk signoff applies to: those that aren't masked, in the regions to include
+   * and not in those to exclude.
+   *
+   * @param componentList the system's components
+   * @param regionIds the regions to include; empty for every region
+   * @param excludeRegionIds the regions to leave out; empty for none
+   * @return the components
+   */
+  static List<Component> selectBulkComponents(
+      List<Component> componentList, Set<BigInteger> regionIds, Set<BigInteger> excludeRegionIds) {
+    List<Component> selected = new ArrayList<>();
+
+    for (Component c : componentList) {
+      if (c.isMasked()) {
+        continue;
+      }
+
+      BigInteger regionId = c.getRegion() == null ? null : c.getRegion().getRegionId();
+      boolean included = regionIds.isEmpty() || (regionId != null && regionIds.contains(regionId));
+      boolean excluded = regionId != null && excludeRegionIds.contains(regionId);
+
+      if (!included || excluded) {
+        continue;
+      }
+
+      selected.add(c);
+    }
+
+    return selected;
+  }
+
+  /**
+   * The IDs of the components whose signoff for a group a bulk signoff sets: those whose signoff
+   * has one of the statuses now. A component with no signoff yet is Not Ready.
+   *
+   * @param componentList the components
+   * @param groupId the group
+   * @param statusIds the current statuses to match; empty for any
+   * @param signoffMap the signoffs, by "componentId;groupId"
+   * @return the component IDs
+   */
+  static List<BigInteger> selectBulkComponentIds(
+      List<Component> componentList,
+      BigInteger groupId,
+      Set<BigInteger> statusIds,
+      Map<String, SignoffStandIn> signoffMap) {
+    List<BigInteger> componentIdList = new ArrayList<>();
+
+    for (Component c : componentList) {
+      if (!statusIds.isEmpty()) {
+        SignoffStandIn signoff = signoffMap.get(c.getComponentId() + ";" + groupId);
+        Status current =
+            signoff == null || signoff.getStatus() == null ? Status.NOT_READY : signoff.getStatus();
+
+        if (!statusIds.contains(current.getStatusId())) {
+          continue;
+        }
+      }
+
+      componentIdList.add(c.getComponentId());
+    }
+
+    return componentIdList;
+  }
+
+  private static Set<BigInteger> toSet(BigInteger[] array) {
+    Set<BigInteger> set = new HashSet<>();
+
+    if (array != null) {
+      for (BigInteger id : array) {
+        if (id != null) {
+          set.add(id);
+        }
+      }
+    }
+
+    return set;
   }
 
   private Long createOpsPr(
